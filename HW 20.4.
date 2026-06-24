@@ -1,0 +1,133 @@
+import json
+from collections import Counter
+
+with open('translator.json', "r") as my_file:
+    orders = json.load(my_file)
+
+
+#1. номер самого дорого заказа 
+max_price = 0
+max_order = ''
+# цикл по заказам
+for order_num, orders_data in orders.items():
+    # получаем стоимость заказа
+    price = orders_data['price']
+    # если стоимость больше максимальной - запоминаем номер и стоимость заказа
+    if price > max_price:
+        max_order = order_num
+        max_price = price
+print(f'Номер заказа с самой большой стоимостью: {max_order}, стоимость заказа: {max_price}')
+
+
+#2. номер заказа с самым большим количеством товаров
+max_quantities = 0
+max_order = ''
+for order_num, orders_data in orders.items():    
+    quantities = orders_data['quantity']    
+    if quantities > max_quantities:
+        max_order = order_num
+        max_quantities = quantities
+print(f'Номер заказа с самым большим количеством товаров: {max_order}, количество заказа: {max_quantities}')
+
+
+#3. В какой день в июле было сделано больше всего заказов?
+date_counts = {}
+for order in orders.values():
+    date = order["date"]
+    if date in date_counts:
+        date_counts[date] += 1
+    else:
+        date_counts[date] = 1
+
+most_common_date = ''
+max_count = 0
+for date, count in date_counts.items():
+    if count > max_count:
+        max_count = count
+        most_common_date = date
+
+print(f"Больше всего заказов было {most_common_date} — {max_count} заказов.")
+
+
+#4. Какой пользователь сделал самое большое количество заказов за июль?
+user_order_count = {}
+for order_id, order_data in orders.items():
+    user_id = order_data['user_id']
+        
+    if user_id in user_order_count:
+        user_order_count[user_id] += 1
+    else:
+        user_order_count[user_id] = 1
+
+max_user_id = max(user_order_count, key=user_order_count.get)
+max_count = user_order_count[max_user_id]
+print(f"Пользователь с ID {user_id} сделал больше всего заказов: {count}")
+
+
+#5. У какого пользователя самая большая суммарная стоимость заказов за июль?
+def find_user_with_max_total_price(orders):
+    user_totals = {}
+    
+    for order_id, order_data in orders.items():
+        user_id = order_data['user_id']
+        price = order_data['price']
+
+        if user_id not in user_totals:
+            user_totals[user_id] = 0
+            user_totals[user_id] += price
+            
+    max_user_id = None
+    max_total = -1
+
+    for user_id, total in user_totals.items():
+        if total > max_total:
+            max_total = total
+            max_user_id = user_id
+
+    return max_user_id, max_total
+
+user_id, total_price = find_user_with_max_total_price(orders)
+print(f"Пользователь с самой большой суммарной стоимостью заказов: ID {user_id}, сумма: {total_price}")
+
+
+#6. Какая средняя стоимость заказа была в июле?
+def calculate_average_order_price(orders: dict) -> float:
+
+    total_price = 0.0
+    order_count = 0
+
+    for order_data in orders.values():
+        if 'price' in order_data:       
+            total_price += float(order_data['price'])
+            order_count += 1
+    if order_count == 0:
+        return 0.0
+
+    return total_price / order_count
+
+avg_price = calculate_average_order_price(orders)
+print(f"Средняя стоимость заказа: {avg_price:.2f}")
+
+
+
+#7. Какая средняя стоимость товаров в июле?
+def calculate_average_item_price(orders_data: dict) -> float:
+
+    total_price = 0
+    total_quantity = 0
+    count = 0
+
+    for order in orders_data.values():
+        total_price += order["price"]
+        total_quantity += order["quantity"]
+        count += 1
+        
+    avg_order_price = total_price / count
+    avg_quantity = total_quantity / count
+    if avg_quantity == 0:
+        return 0.0
+    
+    return avg_order_price / avg_quantity
+
+avg_item_price = calculate_average_item_price(orders)
+print(f"Средняя стоимость товаров: {avg_item_price:.2f}")
